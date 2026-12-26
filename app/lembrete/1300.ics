@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Infomaker//Mapa Falante//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mf-zh-lembrete-1300@mapafalante-mandarim.vercel.app
+DTSTAMP:20261226T120000Z
+DTSTART:20261220T130000
+DURATION:PT10M
+RRULE:FREQ=DAILY
+SUMMARY:🔥 Seu mandarim de hoje · Mapa Falante
+DESCRIPTION:A lição do dia leva 3 minutos e protege sua ofensiva. Abra: 
+ https://mapafalante-mandarim.vercel.app/app?turbo
+URL:https://mapafalante-mandarim.vercel.app/app?turbo
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Hora do seu mandarim! Proteja sua ofensiva 🔥
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
