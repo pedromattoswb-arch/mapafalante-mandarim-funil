@@ -1,6 +1,6 @@
 /* SAC Infomaker · dúvidas frequentes + chamados dentro de qualquer app.
    Uso: <script src="/app/sac.js?v=1" data-p="SLUG_DO_PRODUTO" defer></script>
-   Opcional: data-lado="esquerda" (botão no canto esquerdo) · data-baixo="150" (distância do rodapé, em px) ·
+   Opcional: data-tut="ajuda/como-entrar.mp4" (vídeo de ajuda, relativo ao sac.js) · data-lado="esquerda" (botão no canto esquerdo) · data-baixo="150" (distância do rodapé, em px) ·
    data-g="grupo1,grupo2" (grupos extras de dúvidas, ex.: mapafalante-idiomas).
    Abre também por link (?suporte ou ?suporte=ID) e por código: window.InfomakerSAC.abrir('duvidas'|'falar'|'meus').
    Os chamados caem na Central (crm_chamados), avisam a equipe por e-mail e o cliente acompanha aqui. */
@@ -190,6 +190,7 @@
   function telaDuvidas() {
     var busca = el('input', 'sac-busca'); busca.type = 'search'; busca.placeholder = 'Busque sua dúvida (ex.: senha, áudio, reembolso)'; busca.setAttribute('aria-label', 'Buscar nas dúvidas frequentes');
     var lista = el('div'), vazio = el('p', 'sac-p', 'Não achamos nada com essa busca. Fale com o suporte que a gente resolve.'); vazio.hidden = true;
+    if (TUT) { var vc = el('button', 'sac-it', '<b>▶ Vídeo: como entrar e instalar o app</b><small>1 minuto, passo a passo</small>'); vc.type = 'button'; vc.style.borderColor = 'var(--sac-cor)'; vc.onclick = function () { verVideo(TUT); }; corpo.appendChild(vc); }
     corpo.appendChild(busca); corpo.appendChild(lista); corpo.appendChild(vazio);
     var NOMES = { acesso: 'Acesso e login', pagamento: 'Pagamento', reembolso: 'Garantia e reembolso', app: 'Uso do app', conteudo: 'Conteúdo', geral: 'Geral' };
     function desenha() {
@@ -313,10 +314,139 @@
     };
   }
 
+  /* ---------- ajuda no login: navegador do WhatsApp/Instagram, e-mail digitado errado, vídeo "Como entrar" ---------- */
+  var TUT = (me && me.getAttribute('data-tut')) || '';
+  if (TUT) { try { TUT = new URL(TUT, me.src || location.href).href; } catch (_) { TUT = ''; } }
+  var UA = navigator.userAgent || '';
+  var NAV_APP = /WA4A|WhatsApp/i.test(UA) ? 'WhatsApp' : /Instagram/i.test(UA) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(UA) ? 'Facebook' : /TikTok|musical_ly|BytedanceWebview/i.test(UA) ? 'TikTok' : '';
+  var ANDROID = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/i.test(UA);
+  var DOMS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com.br', 'yahoo.com', 'icloud.com', 'live.com', 'bol.com.br', 'uol.com.br', 'terra.com.br', 'hotmail.com.br', 'outlook.com.br', 'msn.com', 'globo.com', 'ig.com.br', 'me.com', 'mail.com', 'gmx.com', 'aol.com', 'ymail.com', 'zoho.com', 'protonmail.com', 'proton.me', 'r7.com', 'ibest.com.br', 'oi.com.br', 'click21.com.br'];
+  var FIXO = { 'gmail.com.br': 'gmail.com', 'gmil.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'otmail.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'homail.com': 'hotmail.com', 'rotmail.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'yaho.com.br': 'yahoo.com.br', 'yahoo.br': 'yahoo.com.br', 'icloud.com.br': 'icloud.com' };
+  function dist(a, b) {
+    var m = a.length, n = b.length, d = [], i, j; if (Math.abs(m - n) > 2) return 9;
+    for (i = 0; i <= m; i++) { d[i] = [i]; } for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[m][n];
+  }
+  function sugereEmail(v) {
+    v = String(v || '').replace(/\s+/g, '').toLowerCase(); var at = v.lastIndexOf('@'); if (at < 1) return '';
+    var u = v.slice(0, at), dm = v.slice(at + 1).replace(/[,;]+/g, '.').replace(/\.+$/, ''); if (!dm) return '';
+    if (FIXO[dm]) return u + '@' + FIXO[dm];
+    var t = dm.replace(/\.con$|\.cpm$|\.vom$|\.xom$|\.co$|\.cm$|\.om$/, '.com').replace(/\.com\.b$/, '.com.br');
+    if (DOMS.indexOf(t) >= 0) return t === dm ? '' : u + '@' + t;
+    var best = '', bd = 9; DOMS.forEach(function (x) { var k = dist(t, x); if (k < bd) { bd = k; best = x; } });
+    return (bd > 0 && bd <= 2 && best.length > 5) ? u + '@' + best : '';
+  }
+  var cssL = document.createElement('style');
+  cssL.textContent = [
+    '.sac-lg,.sac-em,.sac-vt{position:static!important;float:none!important;transform:none!important}.sac-lg{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left;border-radius:14px;padding:12px 14px;margin:12px auto;max-width:440px;width:100%;font-size:15px;line-height:1.45}',
+    '.sac-lgnav{background:#FFF4D6;border:2px solid #C98A00;color:#3D2B00}.sac-lgaj{background:#fff;border:1.5px solid #D5D9E6;color:#1D2340}',
+    '.sac-lg b{display:block;font-size:16px;margin-bottom:4px}.sac-lg p{margin:0 0 8px}.sac-lg ul{margin:4px 0 8px;padding-left:20px}.sac-lg li{margin:3px 0}',
+    '.sac-lg .sac-lgbt{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;min-height:46px;border:0;border-radius:12px;background:#1D2340;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer;margin:8px 0 0;text-decoration:none;padding:10px}',
+    '.sac-lg .sac-lgbt.cl{background:#fff;color:#1D2340;border:1.5px solid #9AA1BD}',
+    '.sac-em{box-sizing:border-box;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#FFF4D6;border:1.5px solid #C98A00;color:#3D2B00;border-radius:10px;padding:8px 10px;margin:6px 0 4px;text-align:left}',
+    '.sac-em button{margin-left:6px;min-height:36px;border:0;border-radius:8px;background:#1D2340;color:#fff;font:800 14px system-ui,sans-serif;padding:0 12px;cursor:pointer}',
+    '.sac-vt{display:flex;align-items:center;gap:6px;justify-content:center;margin:10px auto 0;min-height:44px;border:1.5px solid #9AA1BD;border-radius:12px;background:#fff;color:#1D2340;font:800 15px system-ui,sans-serif;padding:0 14px;cursor:pointer}',
+    '.sac-fab.sac-fab-top{top:calc(10px + env(safe-area-inset-top));bottom:auto}',
+    '.sac-vov{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}',
+    '.sac-vov video{max-width:100%;max-height:calc(100vh - 90px);border-radius:14px;background:#000}',
+    '.sac-vov button{margin-top:10px;min-height:48px;min-width:160px;border:2px solid #fff;border-radius:12px;background:#fff;color:#1D2340;font:800 16px system-ui,sans-serif;cursor:pointer}',
+    '.sac-lg button:focus-visible,.sac-em button:focus-visible,.sac-vt:focus-visible,.sac-vov button:focus-visible{outline:3px solid #1D2340;outline-offset:2px}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(cssL);
+  function verVideo(url) {
+    if (!url) return;
+    var ov = el('div', 'sac-vov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Vídeo de ajuda');
+    var v = document.createElement('video'); v.src = url; v.controls = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    var f = el('button', '', 'Fechar vídeo'); f.type = 'button';
+    function sai() { try { v.pause(); } catch (_) {} ov.remove(); document.removeEventListener('keydown', esc1); }
+    function esc1(e) { if (e.key === 'Escape') sai(); }
+    f.onclick = sai; ov.addEventListener('click', function (e) { if (e.target === ov) sai(); }); document.addEventListener('keydown', esc1);
+    ov.appendChild(v); ov.appendChild(f); document.body.appendChild(ov); setTimeout(function () { try { f.focus(); } catch (_) {} }, 30);
+  }
+  function visivel(x) { if (!x) return false; var r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden'; }
+  function achaLogin() {
+    var ins = Array.prototype.slice.call(document.querySelectorAll('input')).filter(function (i) { return visivel(i) && !i.closest('.sac-ov'); });
+    var pw = ins.filter(function (i) { return i.type === 'password' || /current-password/.test(i.autocomplete || '') || /senha|password/i.test((i.placeholder || '') + ' ' + (i.name || '') + ' ' + (i.id || '') + ' ' + (i.getAttribute('aria-label') || '')); })[0];
+    if (!pw) return null;
+    var em = ins.filter(function (i) { return i !== pw && (i.type === 'email' || /e-?mail/i.test((i.placeholder || '') + ' ' + (i.name || '') + ' ' + (i.id || '') + ' ' + (i.getAttribute('aria-label') || '') + ' ' + (i.autocomplete || ''))); })[0];
+    if (!em) return null;
+    var box = pw.closest('form'); if (!box) { box = pw.parentElement; while (box && !box.contains(em)) box = box.parentElement; }
+    return box ? { pw: pw, em: em, box: box } : null;
+  }
+  function linkChrome() {
+    var u = location.href.replace(/^https?:\/\//, '');
+    return 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+  }
+  function avisoNav(L) {
+    if (!NAV_APP || L.box.parentNode.querySelector('.sac-lgnav')) return;
+    var a = el('div', 'sac-lg sac-lgnav'); a.setAttribute('role', 'note');
+    var passo = IOS ? 'Toque nos 3 pontinhos (⋯) ou no ícone de compartilhar e escolha <b style="display:inline;font-size:inherit">Abrir no Safari</b>.' : 'Se o botão não funcionar, toque nos 3 pontinhos (⋮) no canto da tela e escolha <b style="display:inline;font-size:inherit">Abrir no Chrome</b>.';
+    a.innerHTML = '<b>Você abriu pelo ' + NAV_APP + '</b><p>Para entrar sem erro e o app lembrar do seu login, abra no ' + (IOS ? 'Safari' : 'Chrome') + '.</p>' + (ANDROID ? '<a class="sac-lgbt" href="' + esc(linkChrome()) + '">Abrir no Chrome</a>' : '') + '<p style="margin:8px 0 0">' + passo + '</p>';
+    L.box.parentNode.insertBefore(a, L.box);
+  }
+  function dicaEmail(L) {
+    var em = L.em; if (em.__sacEm) return; em.__sacEm = 1;
+    var d = el('div', 'sac-em'); d.hidden = true; d.setAttribute('aria-live', 'polite');
+    em.insertAdjacentElement('afterend', d);
+    function confere() {
+      var s = sugereEmail(em.value); if (!s) { d.hidden = true; return; }
+      d.innerHTML = 'Você quis dizer <b>' + esc(s) + '</b>?'; var b = el('button', '', 'Corrigir'); b.type = 'button';
+      b.onclick = function () { var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(em, s); em.dispatchEvent(new Event('input', { bubbles: true })); em.dispatchEvent(new Event('change', { bubbles: true })); d.hidden = true; try { L.pw.focus(); } catch (_) {} };
+      d.appendChild(b); d.hidden = false;
+    }
+    em.addEventListener('blur', confere); em.addEventListener('change', confere);
+    var f = L.box.tagName === 'FORM' ? L.box : null; if (f) f.addEventListener('submit', confere, true);
+  }
+  function ajudaErro(L) {
+    if (L.box.__sacAj) return; L.box.__sacAj = 1;
+    var aj = el('div', 'sac-lg sac-lgaj'); aj.hidden = true; aj.setAttribute('aria-live', 'polite');
+    var nome = (CFG && CFG.produto && CFG.produto.nome) || 'app';
+    aj.innerHTML = '<b>Não conseguiu entrar? Confira:</b><ul><li>Use o <b style="display:inline;font-size:inherit">e-mail da compra</b> (o mesmo do pagamento). Confira se está escrito certo.</li><li>A senha está no <b style="display:inline;font-size:inherit">e-mail de acesso do <span class="sac-nm">' + esc(nome) + '</span></b>, que chegou depois da compra. Digite em letras minúsculas, sem espaço.</li><li>Não achou o e-mail? Procure também no Spam e em Promoções.</li></ul>';
+    if (TUT) { var v = el('button', 'sac-lgbt', '▶ Ver o vídeo: como entrar'); v.type = 'button'; v.onclick = function () { verVideo(TUT); }; aj.appendChild(v); }
+    var s = el('button', 'sac-lgbt cl', 'Falar com o suporte'); s.type = 'button'; s.onclick = function () { abrir('falar'); }; aj.appendChild(s);
+    L.box.insertAdjacentElement('afterend', aj);
+    if (TUT) { var vt = el('button', 'sac-vt', '▶ Vídeo: como entrar no app'); vt.type = 'button'; vt.onclick = function () { verVideo(TUT); }; aj.insertAdjacentElement('beforebegin', vt); L.box.__sacVt = vt; }
+    var RX = /incorret|inv[aá]lid|invalid|n[aã]o encontr|errad|n[aã]o confere|n[aã]o reconhec|tente de novo|n[aã]o entrou|falhou|n[aã]o foi poss/gi;
+    function txtL() { return (L.box.innerText || '') + ' ' + ((L.box.nextElementSibling && L.box.nextElementSibling !== aj && L.box.nextElementSibling.innerText) || ''); }
+    function conta(t) { return (t.match(RX) || []).length; }
+    var base = conta(txtL());
+    var mo = new MutationObserver(function () {
+      if (!aj.hidden) return;
+      if (conta(txtL()) > base) { aj.hidden = false; if (L.box.__sacVt) L.box.__sacVt.hidden = true; config().then(function () { var n2 = CFG && CFG.produto && CFG.produto.nome, sp = aj.querySelector('.sac-nm'); if (n2 && sp) sp.textContent = n2; }).catch(function () {}); }
+    });
+    mo.observe(L.box.parentNode || L.box, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+  }
+  function desviaFab() {
+    try {
+      if (!fab.isConnected) return;
+      fab.classList.remove('sac-fab-top');
+      var r = fab.getBoundingClientRect(); if (!r.width) return;
+      var bate = Array.prototype.some.call(document.querySelectorAll('button,input,a,select,textarea,[role=button]'), function (x) {
+        if (x === fab || fab.contains(x) || x.closest('.sac-ov,.sac-vov')) return false;
+        var q = x.getBoundingClientRect(); if (!q.width || !q.height) return false;
+        return q.left < r.right - 4 && q.right > r.left + 4 && q.top < r.bottom - 4 && q.bottom > r.top + 4;
+      });
+      if (bate) fab.classList.add('sac-fab-top');
+    } catch (_) {}
+  }
+  function vigiaLogin() {
+    try {
+      if (sessao()) { fab.classList.remove('sac-fab-top'); return; }
+      var L = achaLogin(); if (!L) return;
+      avisoNav(L); dicaEmail(L); ajudaErro(L); desviaFab();
+    } catch (_) {}
+  }
+  window.__sacEmail = sugereEmail;
+
   /* ---------- início ---------- */
   function inicia() {
     poeFab();
     setInterval(poeFab, 3000);
+    vigiaLogin(); setInterval(vigiaLogin, 1500);
     var m = /[?&#]suporte(?:=(\d+))?/.exec(location.href);
     if (m) setTimeout(function () { abrir(m[1] ? 'meus' : 'duvidas', m[1]); }, 900);
     setTimeout(function () {
