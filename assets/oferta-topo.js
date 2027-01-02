@@ -97,7 +97,7 @@
       '.oftopo-n{display:flex;flex-direction:column;gap:2px;min-width:0}' +
       '.oftopo-n b{font-size:17px;line-height:1.25;color:#14171f}' +
       '.oftopo-n span{font-size:15px;color:#3b4150}' +
-      '.oftopo-n span strong{font-size:18px;color:#14171f}' +
+      '.oftopo-n span strong{display:block;white-space:nowrap;font-size:18px;color:#14171f}' +
       '.oftopo-r .oftopo-b{flex:0 0 auto;width:auto!important;min-width:0!important;margin:0!important;padding:12px 16px!important;font-size:15px!important;line-height:1.2!important;white-space:nowrap;text-align:center}' +
       '.oftopo-r .oftopo-b::after,.oftopo-r .oftopo-b::before{content:none!important;display:none!important}' +
       '.oftopo-m{margin:12px 0 0;font-size:15px;color:#3b4150;text-align:center}' +
