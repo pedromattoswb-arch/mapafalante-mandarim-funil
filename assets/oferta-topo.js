@@ -94,7 +94,7 @@
       '.oftopo-k{margin:0 0 12px;font-size:15px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#14171f}' +
       '.oftopo-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(20,23,31,.1)}' +
       '.oftopo-r:first-of-type{border-top:0;padding-top:0}' +
-      '.oftopo-n{display:flex;flex-direction:column;gap:2px;min-width:0}' +
+      '.oftopo-n{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}' +
       '.oftopo-n b{font-size:17px;line-height:1.25;color:#14171f}' +
       '.oftopo-n span{font-size:15px;color:#3b4150}' +
       '.oftopo-n span strong{display:block;white-space:nowrap;font-size:18px;color:#14171f}' +
@@ -121,7 +121,7 @@
       var nb = document.createElement('b');
       nb.textContent = p.nome;
       var ns = document.createElement('span');
-      if (p.antigo && p.antigo !== p.preco) ns.appendChild(document.createTextNode('de ' + p.antigo + ' por '));
+      if (p.antigo && p.antigo !== p.preco) ns.appendChild(document.createTextNode('de ' + p.antigo));
       var pr = document.createElement('strong');
       pr.textContent = p.preco;
       ns.appendChild(pr);
